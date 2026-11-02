@@ -26,4 +26,18 @@ return {
 			},
 		},
 	},
+	sources = {
+		default = {
+			"jupynium",
+			-- ...
+		},
+		providers = {
+			jupynium = {
+				name = "Jupynium",
+				module = "jupynium.blink_cmp",
+				score_offset = 100,
+			},
+			-- ...
+		},
+	},
 }

@@ -133,6 +133,80 @@ local function pick_with_ext(ext, cb)
 	})
 end
 
+local function pick_file(title, find_command, cb)
+	local actions = require("telescope.actions")
+	local action_state = require("telescope.actions.state")
+
+	require("telescope.builtin").find_files({
+		prompt_title = title,
+		find_command = find_command,
+		previewer = false,
+		attach_mappings = function(prompt_bufnr, _)
+			actions.select_default:replace(function()
+				local selection = action_state.get_selected_entry()
+				actions.close(prompt_bufnr)
+				if selection then
+					cb(vim.fn.fnamemodify(selection[1], ":p"))
+				end
+			end)
+			return true
+		end,
+	})
+end
+
+local function open_core_dump(dap)
+	-- Файлы с именем "core" или "core.<pid>". Сжатые (.zst/.gz) сначала распаковать
+	local core_search = { "fd", "--hidden", "--no-ignore", "--type", "f", "^core(\\.[0-9]+)?$" }
+
+	pick_file("Select core dump", core_search, function(core)
+		local bundle = vim.fn.fnamemodify(core, ":h")
+
+		local function start(binary)
+			local commands = {}
+
+			-- Системные библиотеки сервера из бандла
+			if vim.fn.isdirectory(bundle .. "/sysroot") == 1 then
+				table.insert(commands, { text = "set sysroot " .. bundle .. "/sysroot", ignoreFailures = false })
+			end
+			if vim.fn.isdirectory(bundle .. "/binary") == 1 then
+				table.insert(
+					commands,
+					{ text = "set solib-search-path " .. bundle .. "/binary", ignoreFailures = true }
+				)
+			end
+
+			vim.list_extend(commands, {
+				{ text = "-enable-pretty-printing", ignoreFailures = true },
+				{ text = "set print elements 0", ignoreFailures = true },
+				{ text = "source ~/.config/nvim/scripts/nlohmann-json.py", ignoreFailures = true },
+				{ text = "source ~/.config/nvim/scripts/print-json.py", ignoreFailures = true },
+			})
+
+			dap.run({
+				name = "Core dump: " .. core,
+				type = "cppdbg",
+				request = "launch",
+				MIMode = "gdb",
+				miDebuggerPath = "gdb",
+				cwd = bundle,
+				program = binary,
+				coreDumpPath = core,
+				setupCommands = commands,
+			})
+		end
+
+		local bundled_binary = bundle .. "/binary/Multiadapter"
+		if vim.fn.filereadable(bundled_binary) == 1 then
+			start(bundled_binary)
+		else
+			-- Второй telescope открываем после закрытия первого
+			vim.schedule(function()
+				pick_file("Select binary for this core", { "fd", "--hidden", "--no-ignore", "--type", "x" }, start)
+			end)
+		end
+	end)
+end
+
 local function map(mode, lhs, rhs, desc)
 	vim.keymap.set(mode, lhs, rhs, { desc = desc, silent = true })
 end
@@ -234,6 +308,11 @@ local function setup_adapters(dap)
 			command = "python3",
 			args = { "-m", "debugpy.adapter" },
 		},
+		cppdbg = {
+			id = "cppdbg",
+			type = "executable",
+			command = vim.fn.expand(vim.fn.stdpath("data") .. "/mason/bin/OpenDebugAD7"),
+		},
 	}
 end
 
@@ -241,7 +320,7 @@ local function setup_configurations(dap)
 	dap.configurations = {
 		cpp = {
 			{
-				name = "Launch",
+				name = "Launch debugger",
 				type = "gdb",
 				request = "launch",
 				program = function()
@@ -270,6 +349,44 @@ local function setup_configurations(dap)
 				end,
 				cwd = "${workspaceFolder}",
 				stopAtBeginningOfMainSubprogram = true,
+			},
+			{
+				name = "Open core dump",
+				type = "cppdbg",
+				request = "launch",
+				MIMode = "gdb",
+				miDebuggerPath = "gdb",
+				cwd = "${workspaceFolder}",
+				program = function()
+					return coroutine.create(function(coro)
+						if cached_binary then
+							coroutine.resume(coro, cached_binary)
+						else
+							pick_binary(function(path)
+								coroutine.resume(coro, path)
+							end)
+						end
+					end)
+				end,
+				coreDumpPath = function()
+					return coroutine.create(function(coro)
+						if cached_binary then
+							coroutine.resume(coro, cached_binary)
+						else
+							pick_binary(function(path)
+								coroutine.resume(coro, path)
+							end)
+						end
+					end)
+				end,
+				setupCommands = {
+					{ text = "set sysroot ${workspaceFolder}/sysroot", ignoreFailures = false },
+					{ text = "set solib-search-path ${workspaceFolder}/binary", ignoreFailures = true },
+					{ text = "-enable-pretty-printing", ignoreFailures = true },
+					{ text = "set print elements 0", ignoreFailures = true },
+					{ text = "source ~/.config/nvim/scripts/nlohmann-json.py", ignoreFailures = true },
+					{ text = "source ~/.config/nvim/scripts/print-json.py", ignoreFailures = true },
+				},
 			},
 		},
 		python = {
@@ -311,6 +428,10 @@ end
 local function setup_global_keymaps(dap, dapui)
 	-- Standard Execution Control
 	map("n", "<leader>dc", dap.continue, "Debug: Continue/Start")
+	map("n", "<leader>dC", function()
+		open_core_dump(dap)
+	end, "Debug: Open Core Dump")
+
 	map("n", "<leader>dt", function()
 		dap.terminate()
 		dapui.close()

@@ -178,22 +178,68 @@ return {
 					},
 				},
 			},
-			basedpyright = {
-				before_init = function(_, config)
-					config.settings = config.settings or {}
-					config.settings.python = config.settings.python or {}
-					config.settings.python.pythonPath = python_path(config.root_dir)
-				end,
+			ty = {
+				-- settings = {
+				-- 	ty = {
+				-- 		completions = {
+				-- 			autoImport = true,
+				-- 			completeFunctionParentheses = true,
+				-- 		},
+				-- 	},
+				-- },
+				-- cmd = { vim.fn.getcwd() .. "/.venv/bin/ty", "server" }, -- либо просто 'ty', если ставишь через `uv tool install ty`
 				settings = {
-					basedpyright = {
-						analysis = {
-							diagnosticMode = "workspace",
-							typeCheckingMode = "standard",
-							useLibraryCodeForTypes = true,
+					ty = {
+						completions = {
+							autoImport = true,
+							completeFunctionParentheses = true,
 						},
 					},
 				},
 			},
+			-- basedpyright = {
+			-- 	before_init = function(_, config)
+			-- 		config.settings = config.settings or {}
+			-- 		config.settings.python = config.settings.python or {}
+			-- 		config.settings.python.pythonPath = python_path(config.root_dir)
+			-- 	end,
+			-- 	settings = {
+			-- 		basedpyright = {
+			-- 			disableOrganizeImports = true, -- пусть этим займётся ruff
+			-- 			analysis = {
+			-- 				diagnosticMode = "openFilesOnly",
+			-- 				typeCheckingMode = "basic",
+			-- 				useLibraryCodeForTypes = true,
+			-- 				autoImportCompletions = true,
+			-- 				inlayHints = {
+			-- 					variableTypes = false,
+			-- 					callArgumentNames = false,
+			-- 					functionReturnTypes = false,
+			-- 					genericTypes = false,
+			-- 				},
+			-- 				diagnosticSeverityOverrides = {
+			-- 					-- шум basedpyright поверх pyright
+			-- 					reportAny = false,
+			-- 					reportExplicitAny = false,
+			-- 					reportUnknownMemberType = false,
+			-- 					reportUnknownVariableType = false,
+			-- 					reportUnknownArgumentType = false,
+			-- 					reportUnknownParameterType = false,
+			-- 					reportUnknownLambdaType = false,
+			-- 					reportMissingTypeStubs = false,
+			-- 					reportUnusedCallResult = false,
+			-- 					reportImplicitOverride = false,
+			-- 					reportImplicitStringConcatenation = false,
+			-- 					reportPrivateImportUsage = false,
+			-- 					-- полезное, но не как ошибка
+			-- 					reportUnreachable = "hint",
+			-- 					reportAttributeAccessIssue = "warning",
+			-- 					reportOptionalMemberAccess = "warning",
+			-- 				},
+			-- 			},
+			-- 		},
+			-- 	},
+			-- },
 		})
 	end,
 }

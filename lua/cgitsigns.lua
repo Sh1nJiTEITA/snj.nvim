@@ -35,5 +35,19 @@ return {
 		vim.keymap.set("n", "<leader>pb", module.blame_line, { desc = "[P]review [B]lame line" })
 		vim.keymap.set("n", "<leader>pd", module.toggle_word_diff, { desc = "[P]review [D]iff inline" })
 		vim.keymap.set("n", "<leader>pD", module.diffthis, { desc = "[P]review [D]iff" })
+
+		local function map(mode, l, r, opts)
+			opts = opts or {}
+			opts.buffer = bufnr
+			vim.keymap.set(mode, l, r, opts)
+		end
+
+		map("n", "<leader>ps", module.stage_hunk, { desc = "Stage hunk" })
+		map("n", "<leader>pu", module.undo_stage_hunk, { desc = "Undo stage hunk" })
+
+		-- Staging (Visual Mode - Partial Staging)
+		map("v", "<leader>ps", function()
+			module.stage_hunk({ vim.fn.line("."), vim.fn.line("v") })
+		end, { desc = "Stage selected lines" })
 	end,
 }

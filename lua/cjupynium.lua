@@ -12,13 +12,17 @@ return {
 	gh = "kiyoon/jupynium.nvim",
 	config = function()
 		require("jupynium").setup({
-			auto_download_ipynb = true,
+			auto_download_ipynb = false,
 			notebook_dir = nil,
-			-- notebook_dir = get_git_root(),
+			auto_start_sync = { enable = false, file_pattern = { "*.ju.*" } },
 		})
 
 		vim.keymap.set("n", "<leader>jr", function()
-			vim.cmd("JupyniumStartAndAttachToServer")
+			-- vim.cmd("JupyniumStartAndAttachToServer")
+
+			-- Going with working as systemd-nbclassic
+			vim.cmd("JupyniumStartAndAttachToServer http://localhost:8888/nbclassic")
+			-- vim.cmd("JupyniumStartAndAttachToServer http://localhost:8888/nbclassic")
 		end, { desc = "[j]upynium sta[r]t" })
 
 		vim.keymap.set("n", "<leader>jsy", function()
