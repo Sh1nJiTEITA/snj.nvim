@@ -18,7 +18,6 @@ return {
 				file_ignore_patterns = {
 					".git/.*",
 					".github/.*",
-					".*external/.*",
 				},
 			},
 		})

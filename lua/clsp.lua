@@ -139,10 +139,16 @@ return {
 	gh = "neovim/nvim-lspconfig",
 	deps = {
 		{ gh = "williamboman/mason.nvim", config = {} },
-		{ gh = "williamboman/mason-lspconfig.nvim" },
+		{ gh = "williamboman/mason-lspconfig.nvim", config = {} },
 		{ gh = "WhoIsSethDaniel/mason-tool-installer.nvim", config = {} },
 	},
 	config = function()
+		vim.filetype.add({
+			extension = {
+				inl = "cpp",
+			},
+		})
+
 		setup_lsp_attach()
 		setup_diagnostics()
 		setup_servers({
@@ -167,17 +173,32 @@ return {
 				settings = {
 					Lua = {
 						completion = { callSnippet = "Replace" },
-						diagnostics = {
-							globals = { "vim" },
+						hint = {
+							enable = true,
+							semicolon = "Disable",
 						},
 						workspace = {
-							-- Make the server aware of Neovim runtime files
-							library = vim.api.nvim_get_runtime_file("", true),
 							checkThirdParty = false,
 						},
 					},
 				},
 			},
+
+			-- lua_ls = {
+			-- 	settings = {
+			-- 		Lua = {
+			-- 			completion = { callSnippet = "Replace" },
+			-- 			diagnostics = {
+			-- 				globals = { "vim" },
+			-- 			},
+			-- 			workspace = {
+			-- 				-- Make the server aware of Neovim runtime files
+			-- 				library = vim.api.nvim_get_runtime_file("", true),
+			-- 				checkThirdParty = false,
+			-- 			},
+			-- 		},
+			-- 	},
+			-- },
 			ty = {
 				-- settings = {
 				-- 	ty = {
@@ -197,6 +218,7 @@ return {
 					},
 				},
 			},
+
 			-- basedpyright = {
 			-- 	before_init = function(_, config)
 			-- 		config.settings = config.settings or {}

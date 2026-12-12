@@ -2,7 +2,6 @@
 -- like at https://neovim.io/doc/ with using single command:
 --
 -- :help '<any setting>'
---
 do
 	vim.loader.enable()
 
@@ -268,6 +267,10 @@ do
 		man.add_plugin({ file = "cjupynium" })
 		man.add_plugin({ file = "cneotree" })
 		man.add_plugin({ file = "ccsv" })
+		man.add_plugin({ file = "cmolten" })
+
+		man.add_plugin({ file = "cmarkdown" })
+		man.add_plugin({ file = "ctmux" })
 
 		man.apply()
 	end

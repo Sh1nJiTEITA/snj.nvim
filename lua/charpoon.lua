@@ -84,7 +84,7 @@ return {
 		-- buf
 		-- Works only for buffers attached to c/cpp filetypes
 		vim.api.nvim_create_autocmd("FileType", {
-			pattern = { "c", "cpp" },
+			pattern = { "c", "cpp", "inl" },
 			callback = function()
 				local opts = { noremap = true, silent = true, buffer = true }
 				vim.keymap.set("n", "<leader>0", function()
